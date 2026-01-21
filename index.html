@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Queue Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .priority-1 { border-left: 5px solid #dc3545; background-color: #fff5f5; } /* Red for Emergency */
+        .priority-2 { border-left: 5px solid #ffc107; } /* Yellow for Urgent */
+        .priority-3 { border-left: 5px solid #198754; } /* Green for Normal */
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1>🏥 Hospital Queue Management</h1>
+        <p class="text-muted">Smart Triage System</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📝 Register Patient</h5>
+                </div>
+                <div class="card-body">
+                    <form action="/register" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Patient Name</label>
+                            <input type="text" name="name" class="form-control" required placeholder="John Doe">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-control" required placeholder="30">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority Level</label>
+                            <select name="priority" class="form-select">
+                                <option value="1">🔴 Emergency (Life Threatening)</option>
+                                <option value="2">🟡 Urgent (Severe Pain)</option>
+                                <option value="3" selected>🟢 Normal (Checkup)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Add to Queue</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5>📊 Statistics</h5>
+                    <hr>
+                    <p>Total Patients Waiting: <strong>{{ total_waiting }}</strong></p>
+                    <p>Avg Queue Size: <strong>{{ avg_wait }}</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            
+            <div class="card shadow mb-4 border-0">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">👨‍⚕️ Now Consulting (Next in Line)</h4>
+                    {% if current %}
+                        <a href="/serve" class="btn btn-success">✅ Mark as Done</a>
+                    {% endif %}
+                </div>
+                <div class="card-body text-center py-5">
+                    {% if current %}
+                        <h1 class="display-4">{{ current.name }}</h1>
+                        <span class="badge bg-{{ current.color_class }} fs-5 mb-3">{{ current.priority_text }}</span>
+                        <p class="lead">Token: #{{ current.token }} | Age: {{ current.age }}</p>
+                    {% else %}
+                        <h3 class="text-muted">Example: No patients in queue.</h3>
+                        <p>Register a patient to begin.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h4>⏳ Upcoming Patients</h4>
+            {% if waiting %}
+                <div class="list-group shadow-sm">
+                    {% for p in waiting %}
+                        <div class="list-group-item priority-{{ p.priority }} d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-1">{{ p.name }} <small class="text-muted">#{{ p.token }}</small></h5>
+                                <small class="text-muted">Age: {{ p.age }}</small>
+                            </div>
+                            <span class="badge bg-{{ p.color_class }} rounded-pill">{{ p.priority_text }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">No other patients waiting.</div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
